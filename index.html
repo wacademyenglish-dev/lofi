@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>WOLF LABS | The Lofi Journal (A1)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Fonts: Quicksand (UI), Caveat (Handwriting), JetBrains Mono (Clocks) -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700;800&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@500;700;800&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* === THE LOFI JOURNAL (EYE-CARE / COZY NIGHT THEME) === */
+        :root {
+            --bg-lofi: #1A1625;      /* Deep, warm dark plum/espresso */
+            --bg-panel: #262134;     /* Slightly lighter dark panel */
+            --bg-paper: #EAE0C8;     /* Warm parchment for notes/polaroids */
+            --accent-amber: #D49A6A; /* Desk lamp amber */
+            --accent-matcha: #7C9082;/* Calming matcha green */
+            --accent-rose: #C77B84;  /* Soft rose for alarms/errors */
+            --text-main: #E6DECE;    /* Soft off-white for reading */
+            --text-dark: #2C2825;    /* Deep brown for paper text */
+            --text-muted: #8C7B99;   /* Muted plum text */
+            --border-soft: rgba(234, 224, 200, 0.1);
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--bg-lofi);
+            color: var(--text-main);
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+            /* Cozy background texture */
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(212, 154, 106, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(124, 144, 130, 0.05) 0%, transparent 40%);
+        }
+
+        h1, h2, h3, .font-ui { font-family: 'Quicksand', sans-serif; }
+        .font-handwriting { font-family: 'Caveat', cursive; }
+        .font-code { font-family: 'JetBrains Mono', monospace; }
+
+        /* HUD TOP */
+        #hud-top {
+            position: fixed; top: 0; left: 0; right: 0; padding: 15px 30px;
+            background: rgba(26, 22, 37, 0.95);
+            backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-soft);
+            z-index: 1000; box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+        }
+
+        .hud-bar-container { width: 120px; height: 6px; background: rgba(0,0,0,0.3); overflow: hidden; border-radius: 10px;}
+        .hud-bar-fill { height: 100%; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 10px; }
+
+        /* CONTENT ARENA */
+        #mission-arena { height: 100vh; padding-bottom: 100px; padding-top: 60px; }
+
+        /* LOFI CARDS */
+        .lofi-card {
+            background-color: var(--bg-panel);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+            position: relative;
+            border: 1px solid var(--border-soft);
+        }
+
+        /* BUTTONS */
+        .btn-amber {
+            background: var(--accent-amber); color: var(--bg-lofi); border-radius: 8px;
+            font-family: 'Quicksand', sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+            transition: all 0.3s ease; border: none; cursor: pointer;
+            box-shadow: 0 4px 15px rgba(212, 154, 106, 0.2);
+        }
+        .btn-amber:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(212, 154, 106, 0.3); filter: brightness(1.05);}
+        .btn-amber:active { transform: scale(0.96); }
+
+        .btn-matcha {
+            background: var(--accent-matcha); color: var(--bg-lofi); border-radius: 8px;
+            font-family: 'Quicksand', sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+            transition: all 0.3s ease; border: none; cursor: pointer;
+            box-shadow: 0 4px 15px rgba(124, 144, 130, 0.2);
+        }
+        .btn-matcha:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(124, 144, 130, 0.3); filter: brightness(1.05);}
+        .btn-matcha:active { transform: scale(0.96); }
+
+        .btn-outline {
+            background: transparent; border: 2px solid var(--border-soft); color: var(--text-main); border-radius: 8px;
+            font-family: 'Quicksand', sans-serif; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+            transition: all 0.2s ease; cursor: pointer;
+        }
+        .btn-outline:hover { background: rgba(255,255,255,0.05); border-color: var(--accent-amber); transform: translateY(-1px); }
+
+        /* SLIDER */
+        input[type=range].lofi-slider { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range].lofi-slider:focus { outline: none; }
+        input[type=range].lofi-slider::-webkit-slider-runnable-track { width: 100%; height: 8px; cursor: pointer; background: rgba(0,0,0,0.3); border-radius: 8px; }
+        input[type=range].lofi-slider::-webkit-slider-thumb { -webkit-appearance: none; height: 32px; width: 32px; border-radius: 50%; background: var(--accent-amber); cursor: pointer; margin-top: -12px; box-shadow: 0 0 15px rgba(212, 154, 106, 0.4); border: 4px solid var(--bg-panel); transition: transform 0.2s; }
+        input[type=range].lofi-slider::-webkit-slider-thumb:hover { transform: scale(1.1); }
+
+        /* 1. THE POLAROID WALL */
+        .polaroid-card { perspective: 1000px; cursor: pointer; }
+        .polaroid-card-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1); transform-style: preserve-3d; }
+        .polaroid-card.flipped .polaroid-card-inner { transform: rotateY(180deg); }
+        .polaroid-front, .polaroid-back {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+            display: flex; flex-direction: column; padding: 1rem;
+            background-color: var(--bg-paper); border-radius: 2px; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+        .polaroid-front .photo-area { width: 100%; height: 200px; background: var(--bg-lofi); display: flex; align-items: center; justify-content: center; font-size: 5rem; color: var(--accent-amber); box-shadow: inset 0 2px 10px rgba(0,0,0,0.5); border-radius: 2px;}
+        .polaroid-front .caption { margin-top: auto; font-family: 'Caveat', cursive; font-size: 2rem; color: var(--text-dark); font-weight: 700; }
+        .polaroid-back { background: var(--bg-panel); transform: rotateY(180deg); color: var(--text-main); align-items: center; justify-content: center; border: 1px solid var(--border-soft); border-radius: 8px;}
+
+        /* 2. THE STICKY NOTES (Word Builder A) */
+        .sticky-note { width: 100px; height: 100px; background: #E8C678; color: var(--text-dark); display: flex; align-items: center; justify-content: center; font-family: 'Caveat', cursive; font-size: 1.8rem; font-weight: bold; cursor: pointer; box-shadow: 2px 4px 10px rgba(0,0,0,0.3); transition: all 0.2s; position: relative;}
+        .sticky-note::before { content:''; position:absolute; top:-6px; left:50%; transform:translateX(-50%); width:30px; height:14px; background: rgba(255,255,255,0.4); box-shadow: 0 1px 2px rgba(0,0,0,0.1);} /* Tape effect */
+        .sticky-note:hover { transform: scale(1.05) rotate(2deg); z-index: 10; }
+        .sticky-note.used { opacity: 0; pointer-events: none; transform: scale(0.5); }
+        
+        .cork-board { min-height: 140px; background: #362C28; border-radius: 8px; box-shadow: inset 0 5px 20px rgba(0,0,0,0.8); display: flex; flex-wrap: wrap; gap: 10px; padding: 20px; align-items: center; justify-content: center; border: 8px solid #231B18;}
+        .cork-board .pill-in-zone { background: #E8C678; color: var(--text-dark); padding: 10px 20px; font-family: 'Caveat', cursive; font-size: 2rem; font-weight: bold; transform: rotate(-1deg); box-shadow: 2px 4px 10px rgba(0,0,0,0.3); margin: 4px; border-radius: 2px; animation: popIn 0.3s ease;}
+
+        /* 3. THE TYPEWRITER (Word Builder B) */
+        .type-key { width: 60px; height: 60px; border-radius: 50%; background: #15131B; color: var(--text-main); display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-weight: bold; font-size: 1.2rem; border: 2px solid #3D374D; box-shadow: 0 5px 0 #0D0B12; cursor: pointer; transition: all 0.1s; text-transform: uppercase;}
+        .type-key:active { transform: translateY(5px); box-shadow: 0 0 0 #0D0B12; }
+        .type-key.used { opacity: 0; pointer-events: none; transform: scale(0.5); }
+        
+        .type-paper { min-height: 100px; background: var(--bg-paper); padding: 20px; border-radius: 4px; box-shadow: inset 0 2px 10px rgba(0,0,0,0.1), 0 5px 15px rgba(0,0,0,0.5); display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center;}
+        .type-paper .pill-in-zone { background: transparent; color: var(--text-dark); padding: 0 4px; font-weight: bold; font-family: 'JetBrains Mono', monospace; font-size: 1.5rem; text-transform: uppercase; animation: typeStroke 0.1s ease;}
+        @keyframes typeStroke { 0% { opacity: 0; transform: translateY(-5px); } 100% { opacity: 1; transform: translateY(0); } }
+
+        /* 4. THE CUP COASTER (True/False) */
+        .coaster { width: 260px; height: 260px; border-radius: 50%; background: var(--bg-paper); color: var(--text-dark); display: flex; align-items: center; justify-content: center; padding: 2rem; box-shadow: inset 0 0 20px rgba(0,0,0,0.1), 0 10px 20px rgba(0,0,0,0.3); border: 8px solid var(--bg-panel); position: relative; margin: 0 auto;}
+
+        /* MCQ ROWS (Digital Clocks) */
+        .mcq-row {
+            background: var(--bg-panel); border: 1px solid var(--border-soft); border-radius: 12px; transition: all 0.2s ease;
+            cursor: pointer; display: flex; align-items: center; padding: 1.5rem; box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .mcq-row:hover:not(.locked-check) { border-color: var(--accent-rose); transform: translateY(-4px); }
+        .mcq-row.correct { background: rgba(199, 123, 132, 0.1); border-color: var(--accent-rose); }
+        .mcq-row.correct .font-code { color: var(--accent-rose); text-shadow: 0 0 10px rgba(199,123,132,0.5); }
+        .mcq-row.wrong { background: rgba(0,0,0,0.3); border-color: #555; }
+
+        /* LOGIC GATE (Toggle) */
+        .logic-toggle { background: var(--bg-paper); color: var(--text-dark); padding: 8px 24px; border-radius: 6px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); cursor: pointer; transition: transform 0.2s; user-select: none;}
+        .logic-toggle:active { transform: scale(0.95); }
+
+        /* FOOTER CONSOLE */
+        #nav-console {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: 70px;
+            background: rgba(26, 22, 37, 0.95); border-top: 1px solid var(--border-soft);
+            display: flex; justify-content: space-between; align-items: center; padding: 0 30px; z-index: 5000; box-shadow: 0 -10px 30px rgba(0,0,0,0.5);
+        }
+
+        /* DRAWERS */
+        .drawer { background: var(--bg-panel); color: var(--text-main); border-left: 1px solid var(--border-soft); transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1); z-index: 5100; box-shadow: -20px 0 50px rgba(0,0,0,0.8);}
+        .drawer.active { transform: translateX(0); }
+
+        .fade-in { animation: fadeIn 0.4s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes shake { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(3px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-5px, 0, 0); } 40%, 60% { transform: translate3d(5px, 0, 0); } }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background: var(--accent-matcha); border-radius: 10px; }
+        ::-webkit-scrollbar-track { background: var(--bg-lofi); }
+
+        #confetti-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+    </style>
+</head>
+<body class="flex flex-col h-screen overflow-hidden text-base">
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- HUD SUPERIOR -->
+    <div id="hud-top" class="hidden justify-between items-center w-full">
+        <div class="flex items-center gap-8">
+            <div class="flex flex-col gap-1">
+                <span class="text-[9px] font-bold text-[var(--text-muted)] uppercase tracking-widest font-ui">Focus (HP)</span>
+                <div class="hud-bar-container"><div id="hp-bar" class="hud-bar-fill bg-[var(--accent-amber)]" style="width: 100%;"></div></div>
+            </div>
+            <div class="flex flex-col gap-1">
+                <span class="text-[9px] font-bold text-[var(--text-muted)] uppercase tracking-widest font-ui">Pages (XP)</span>
+                <div class="hud-bar-container"><div id="xp-bar" class="hud-bar-fill bg-[var(--accent-matcha)]" style="width: 0%;"></div></div>
+            </div>
+        </div>
+        <div class="text-right flex items-center gap-4">
+            <button onclick="toggleTeacherHUD()" class="px-4 py-1.5 bg-transparent border border-[var(--border-soft)] rounded text-[10px] uppercase tracking-widest text-[var(--accent-amber)] hover:bg-[var(--accent-amber)]/10 transition-all font-bold font-ui"><i class="fas fa-coffee mr-2"></i>Teacher</button>
+            <div>
+                <p class="font-ui text-xl font-black text-white tracking-widest leading-none uppercase">WOLF LABS</p>
+                <p class="text-[9px] font-bold text-[var(--accent-matcha)] tracking-[0.3em] uppercase mt-1 font-ui">Level A1 Sync</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAINEL PRINCIPAL (CAPA) -->
+    <main id="dashboard" class="flex flex-col items-center relative px-8 pt-16 pb-48 z-10 w-full h-screen overflow-y-auto">
+        <button onclick="toggleFullscreen()" class="absolute top-6 right-8 text-[var(--text-muted)] hover:text-white text-xl z-50 transition-colors" title="Fullscreen"><i class="fas fa-expand"></i></button>
+        <div class="max-w-4xl w-full flex flex-col items-center text-center space-y-6 animate-in fade-in my-auto pb-10">
+            
+            <div class="lofi-card p-8 mb-4 mt-10 inline-block shadow-2xl border-t-2 border-[var(--accent-amber)]">
+                <div class="w-24 h-24 bg-[var(--bg-lofi)] rounded-full flex items-center justify-center overflow-hidden text-[var(--accent-amber)] border border-[var(--border-soft)] shadow-inner">
+                    <i class="fas fa-book-open text-4xl"></i>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <p class="text-[var(--accent-amber)] font-bold text-xs tracking-widest uppercase bg-[var(--bg-lofi)] border border-[var(--border-soft)] px-4 py-1.5 rounded inline-block font-ui">Cozy Study Session</p>
+                <h1 class="text-5xl md:text-7xl font-black text-white leading-tight tracking-tight font-ui uppercase" style="text-shadow: 0 4px 20px rgba(212,154,106,0.1);">THE LOFI <br><span class="text-[var(--accent-amber)]">JOURNAL</span></h1>
+                <p class="text-lg text-[var(--text-muted)] font-medium mt-4 max-w-xl mx-auto">Organize your daily routine, master time expressions (o'clock, half-past), and connect events using sequence words.</p>
+            </div>
+            
+            <button onclick="startMission()" class="mt-10 btn-amber px-14 py-4 text-sm font-bold shadow-[0_0_30px_rgba(212,154,106,0.15)]">
+                Open Journal
+            </button>
+        </div>
+    </main>
+
+    <!-- ARENA DE CONTEÚDO DA LIÇÃO -->
+    <main id="mission-arena" class="hidden flex-grow flex-col overflow-hidden relative mt-12">
+        <div id="mission-content" class="flex-grow overflow-y-auto px-4 py-8 flex flex-col items-center w-full"></div>
+    </main>
+
+    <!-- CONSOLA DE NAVEGAÇÃO -->
+    <footer id="nav-console" class="hidden">
+        <div class="flex items-center w-1/4">
+            <button onclick="goHome()" class="text-[var(--text-muted)] hover:text-[var(--accent-rose)] transition-colors p-2" title="Close"><i class="fas fa-door-open text-xl"></i></button>
+        </div>
+        <div class="flex items-center gap-8 justify-center w-1/2">
+            <button onclick="prevStep()" class="text-[var(--text-muted)] hover:text-white transition-colors p-2"><i class="fas fa-angle-left text-2xl"></i></button>
+            <span id="console-counter" class="text-[10px] font-bold text-[var(--accent-amber)] tracking-[0.3em] uppercase font-ui">Page 01/25</span>
+            <button onclick="nextStep()" class="text-[var(--text-muted)] hover:text-[var(--accent-amber)] transition-colors p-2"><i class="fas fa-angle-right text-2xl"></i></button>
+        </div>
+        <div class="flex items-center justify-end gap-4 w-1/4">
+            <button onclick="toggleWhiteboard()" class="text-[var(--text-muted)] hover:text-[var(--accent-amber)] transition-colors p-2" title="Notes"><i class="fas fa-pen-nib text-lg"></i></button>
+            <button onclick="toggleLessonNavigator()" class="text-[var(--text-muted)] hover:text-[var(--accent-amber)] transition-colors p-2" title="Index"><i class="fas fa-bookmark text-lg"></i></button>
+        </div>
+    </footer>
+
+    <!-- GAVETAS LATERAIS (DRAWERS) -->
+    <aside id="whiteboard" class="fixed right-0 top-0 h-screen w-[400px] drawer flex flex-col pt-16 z-[5100]">
+        <div class="p-6 border-b border-[var(--border-soft)] flex justify-between items-center bg-[var(--bg-panel)]">
+            <h2 class="font-ui text-xl font-bold text-[var(--accent-amber)] uppercase tracking-widest"><i class="fas fa-pen-nib mr-2"></i> Scratchpad</h2>
+            <button onclick="toggleWhiteboard()" class="text-[var(--text-muted)] hover:text-white"><i class="fas fa-times"></i></button>
+        </div>
+        <textarea id="wb-text" class="flex-grow bg-[var(--bg-lofi)] text-[var(--text-main)] p-8 resize-none focus:outline-none font-handwriting text-2xl leading-relaxed" placeholder="Jot down notes here..."></textarea>
+    </aside>
+
+    <aside id="lesson-navigator" class="fixed right-0 top-0 h-screen w-[320px] drawer flex flex-col pt-16 z-[5100]">
+        <div class="p-6 border-b border-[var(--border-soft)] flex justify-between items-center bg-[var(--bg-panel)]">
+            <h2 class="font-ui text-xl font-bold text-white uppercase tracking-widest">Bookmarks</h2>
+            <button onclick="toggleLessonNavigator()" class="text-[var(--text-muted)] hover:text-white"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="nav-steps-list" class="flex-grow overflow-y-auto p-4 space-y-2 bg-[var(--bg-lofi)]"></div>
+    </aside>
+
+    <aside id="teacher-hud" class="fixed right-0 top-0 h-screen w-[350px] drawer flex flex-col pt-16 z-[5100]">
+        <div class="p-6 border-b border-[var(--border-soft)] flex justify-between items-center bg-[var(--bg-panel)]">
+            <h2 class="font-ui text-xl font-bold text-[var(--accent-amber)] uppercase tracking-widest"><i class="fas fa-coffee mr-2"></i> Teacher Guide</h2>
+            <button onclick="toggleTeacherHUD()"><i class="fas fa-times text-[var(--text-muted)] hover:text-white"></i></button>
+        </div>
+        <div class="flex-grow overflow-y-auto p-6 space-y-6 bg-[var(--bg-lofi)]">
+            <div class="bg-[var(--bg-panel)] p-5 rounded border border-[var(--border-soft)] shadow-inner">
+                <p class="text-[10px] font-bold text-[var(--accent-amber)] uppercase tracking-widest mb-2 font-ui">Lesson Goal</p>
+                <p class="text-sm text-[var(--text-muted)] leading-relaxed">Level A1. Teach Daily Routines, Time Expressions (at nine o'clock, half-past), and Sequence Connectors (First, Then, After, Before).</p>
+            </div>
+            <div>
+                <p class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest mb-3 font-ui">Send Praise</p>
+                <div class="space-y-3">
+                    <button onclick="triggerPraise('VERIFIED!', 'Good sequence.')" class="w-full py-3 bg-transparent text-[var(--accent-amber)] border border-[var(--accent-amber)] rounded font-bold text-xs hover:bg-[var(--accent-amber)] hover:text-[var(--bg-lofi)] transition-all uppercase tracking-widest font-ui">SEND: AMBER</button>
+                    <button onclick="triggerPraise('PERFECT!', 'Flawless grammar.')" class="w-full py-3 bg-[var(--accent-matcha)] text-[var(--bg-lofi)] border border-transparent rounded font-bold text-xs hover:brightness-110 transition-all uppercase tracking-widest font-ui">SEND: MATCHA</button>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Overlay de Elogio -->
+    <div id="praise-overlay" class="fixed inset-0 z-[6000] flex items-center justify-center bg-black/80 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 p-4">
+        <div id="praise-card" class="lofi-card p-16 text-center transform scale-50 transition-transform duration-500 border-2 shadow-[0_0_50px_rgba(212,154,106,0.2)]">
+            <h2 id="praise-main" class="font-ui text-5xl md:text-7xl font-black tracking-widest uppercase mb-4 text-[var(--accent-amber)]"></h2>
+            <p id="praise-sub" class="text-lg font-medium text-[var(--text-muted)] tracking-widest uppercase font-inter"></p>
+        </div>
+    </div>
+
+    <!-- SCRIPT DO MOTOR PRINCIPAL -->
+    <script>
+        let state = { hp: 100, xp: 0, current: 0 };
+        const esc = (s) => s ? s.replace(/'/g, "\\'").replace(/"/g, "&quot;") : "";
+        
+        const TYPES = { COVER: "Intro", WARMUP: "Mood", VIDEO: "Tape", VOCAB: "Gallery", GRAMMAR: "Notes", DRILL: "Focus", BUILDER: "Draft", READER: "Read", SPEAKING: "Speak", WRAP: "Close" };
+
+        function step(type, title, html) { return { type, title, html }; }
+
+        function updateHUD() {
+            const h = document.getElementById('hp-bar'); if(h) h.style.width = Math.max(0, state.hp) + '%';
+            const x = document.getElementById('xp-bar'); if(x) x.style.width = Math.min(100, (state.xp / 70) * 100) + '%';
+        }
+
+        // --- TEMPLATES TEMÁTICOS ---
+        
+        const bGuide = (title, points) => step(TYPES.COVER, title, `
+            <div class="max-w-3xl mx-auto space-y-8 animate-in fade-in py-10">
+                <div class="lofi-card border-t-2 border-[var(--accent-amber)]">
+                    <p class="text-[var(--accent-amber)] font-bold uppercase tracking-[0.3em] text-xs mb-6 font-ui text-center">
+                        <i class="fas fa-bookmark text-lg mb-2 block"></i> Chapter Outline
+                    </p>
+                    <h2 class="font-ui text-4xl md:text-5xl font-black text-white text-center mb-10 pb-8 border-b border-[var(--border-soft)] uppercase tracking-widest">${title}</h2>
+                    <div class="space-y-6 px-4">
+                        ${points.map(p => `<p class="text-lg text-[var(--text-main)] flex items-start gap-4 font-inter leading-relaxed"><i class="fas fa-caret-right text-[var(--accent-matcha)] mt-1.5"></i> ${p}</p>`).join('')}
+                    </div>
+                </div>
+            </div>
+        `);
+
+        const bSliderTime = (title, prompt, optA, optB, followup, starter) => step(TYPES.WARMUP, title, `
+            <div class="max-w-3xl mx-auto flex flex-col items-center justify-center min-h-[50vh] text-center space-y-8 animate-in fade-in">
+                <p class="text-[10px] font-bold text-[var(--accent-amber)] uppercase tracking-widest bg-[var(--bg-panel)] border border-[var(--border-soft)] px-4 py-1.5 rounded font-ui">Time Setting</p>
+                <h2 class="font-ui text-3xl font-bold text-white tracking-widest uppercase">${prompt}</h2>
+                
+                <div class="w-full lofi-card py-12 flex flex-col items-center mt-4">
+                    <div class="text-6xl font-code font-bold text-[var(--accent-amber)] mb-8" id="display-time">07:00</div>
+                    <div class="w-full px-8 relative">
+                        <input type="range" min="5" max="11" value="7" step="0.5" class="lofi-slider" oninput="updateTimeSlider(this.value)">
+                    </div>
+                    <div class="flex justify-between w-full px-8 mt-6 text-sm font-medium text-[var(--text-muted)] font-code">
+                        <span>${optA}</span>
+                        <span>${optB}</span>
+                    </div>
+                </div>
+                
+                <div class="w-full max-w-3xl p-8 mt-8 text-left border-l-4 border-[var(--accent-amber)] bg-black/40 rounded-lg">
+                    <p class="text-[10px] font-bold text-[var(--accent-amber)] uppercase tracking-widest mb-4 font-ui">Discussion</p>
+                    <p class="text-xl font-bold text-white mb-2">${followup}</p>
+                    <p class="text-2xl font-bold text-[var(--text-muted)] mt-4 font-handwriting">"${starter}"</p>
+                </div>
+            </div>
+        `);
+
+        const bVideo = (title, videoId, instruction, start=0, end=0) => {
+            let timeStr = `?start=${start}`;
+            if(end > 0) timeStr += `&end=${end}`;
+            return step(TYPES.VIDEO, title, `
+            <div class="max-w-4xl mx-auto w-full flex flex-col items-center py-6 animate-in fade-in">
+                <p class="text-[10px] font-bold text-[var(--bg-lofi)] bg-[var(--accent-amber)] uppercase tracking-[0.3em] mb-6 px-4 py-1.5 rounded-sm font-ui shadow-sm"><i class="fas fa-play mr-2"></i> Video Log</p>
+                <h2 class="font-ui text-3xl md:text-4xl font-black text-white mb-4 text-center tracking-widest uppercase">${title}</h2>
+                <p class="text-[var(--text-muted)] text-lg mb-10 text-center">${instruction}</p>
+                
+                <div class="w-full lofi-card p-3 flex flex-col items-center">
+                    <div class="w-full aspect-video bg-[var(--bg-lofi)] rounded border border-[var(--border-soft)] overflow-hidden shadow-inner">
+                        <iframe class="w-full h-full" src="https://www.youtube.com/embed/${videoId}${timeStr}&rel=0" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                </div>
+            </div>
+            `);
+        };
+
+        function bPolaroids(title, words) {
+            const nodesHtml = words.map((w, i) => {
+                const rotation = (i % 2 === 0) ? '-rotate-2' : 'rotate-2';
+                return `
+                <div class="polaroid-card w-64 h-[320px] ${rotation}" onclick="this.classList.toggle('flipped')">
+                    <div class="polaroid-card-inner">
+                        <div class="polaroid-front">
+                            <div class="photo-area"><i class="${w.icon}"></i></div>
+                            <div class="caption">${w.word}</div>
+                        </div>
+                        <div class="polaroid-back">
+                            <p class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest mb-4 border-b border-[var(--border-soft)] pb-2 w-full text-center font-ui">Action Example</p>
+                            <p class="text-white text-xl font-bold mb-4 font-ui">"${w.ex}"</p>
+                            <p class="text-sm text-[var(--accent-amber)] font-code border border-[var(--accent-amber)]/30 px-3 py-1 rounded bg-[var(--accent-amber)]/10 mt-auto mb-4">Read aloud</p>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+
+            return step(TYPES.VOCAB, title, `
+                <div class="max-w-6xl mx-auto flex flex-col items-center py-10 animate-in fade-in">
+                    <div class="text-center mb-16">
+                        <p class="text-[10px] font-bold text-[var(--accent-matcha)] uppercase tracking-[0.4em] mb-4 bg-[var(--accent-matcha)]/10 inline-block px-5 py-2 rounded-sm border border-[var(--accent-matcha)]/20 font-ui"><i class="fas fa-camera-retro mr-2"></i> Photo Wall</p>
+                        <h2 class="font-ui text-4xl font-black text-white tracking-widest uppercase">${title}</h2>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-12">
+                        ${nodesHtml}
+                    </div>
+                </div>
+            `);
+        }
+
+        const bGrammar = (title, rule, examples, tagColor="var(--accent-amber)") => step(TYPES.GRAMMAR, title, `
+            <div class="max-w-4xl mx-auto space-y-8 animate-in fade-in py-10">
+                <div class="text-center space-y-3 mb-12">
+                    <p class="text-[10px] font-bold text-[var(--bg-lofi)] uppercase tracking-[0.4em] inline-block px-4 py-1.5 rounded-sm font-ui shadow-sm" style="background-color: ${tagColor}">Grammar Notes</p>
+                    <h2 class="font-ui text-4xl md:text-5xl font-black text-white tracking-widest uppercase">${title}</h2>
+                </div>
+                <div class="lofi-card border-t-2 p-10 text-center" style="border-top-color: ${tagColor}">
+                    <p class="text-2xl text-[var(--text-main)] font-medium leading-loose font-ui">${rule.replace(/\[(.*?)\]/g, `<span style="color: ${tagColor}" class="font-bold">$1</span>`)}</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+                    ${examples.map(ex => `
+                        <div class="bg-[var(--bg-panel)] border border-[var(--border-soft)] p-8 rounded text-center">
+                            <p class="text-[10px] font-bold uppercase text-[var(--text-muted)] tracking-widest mb-4 font-ui">${ex.context}</p>
+                            <p class="text-2xl font-bold text-white font-inter">"${ex.text.replace(/\[(.*?)\]/g, `<span style="color: ${tagColor}">$1</span>`)}"</p>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `);
+
+        function bStickyNotes(id, title, instruction, expectedArr, followup, starter) {
+            const expectedStr = JSON.stringify(expectedArr).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            let wordBtns = shuffleArray([...expectedArr]).map(w => `<span class="sticky-note" onclick="moveSticky(this, '${esc(w)}', '${id}')">${w}</span>`).join('');
+            return step(TYPES.BUILDER, title, `
+                <div class="max-w-4xl mx-auto w-full flex flex-col items-center py-10 animate-in fade-in" data-expected="${expectedStr}" id="st-data-${id}">
+                    <p class="text-[10px] font-bold text-[var(--accent-matcha)] uppercase tracking-[0.4em] mb-4 bg-[var(--accent-matcha)]/10 px-4 py-1.5 rounded-sm border border-[var(--accent-matcha)]/30 font-ui shadow-sm">Board Organizer</p>
+                    <h2 class="font-ui text-4xl md:text-5xl font-black text-white tracking-widest mb-8 text-center uppercase">${title}</h2>
+                    <p class="text-[var(--text-muted)] text-lg mb-12 text-center">${instruction}</p>
+                    
+                    <div class="w-full lofi-card text-center pb-12 border-t-2 border-[var(--accent-matcha)]">
+                        <div class="cork-board" id="st-dropzone-${id}"></div>
+                        <div class="flex justify-center flex-wrap gap-6 mt-12" id="st-bank-${id}">
+                            ${wordBtns}
+                        </div>
+                        <button onclick="resetSticky('${id}')" class="mt-12 text-xs font-bold text-[var(--text-muted)] hover:text-white uppercase tracking-widest transition"><i class="fas fa-undo mr-2"></i>Reset Board</button>
+                </div>
+                
+                <div id="st-fb-${id}" class="hidden mt-8 w-full max-w-4xl p-6 text-[var(--bg-lofi)] bg-[var(--accent-matcha)] rounded shadow-md text-left">
+                    <p class="font-bold font-ui text-sm uppercase tracking-widest border-b border-[var(--bg-lofi)]/20 pb-2 mb-4">> SEQUENCE ORGANIZED</p>
+                    ${followup ? `<p class="text-xl font-bold font-ui mb-2">${followup}</p>` : ''}
+                    ${starter ? `<p class="text-[var(--bg-lofi)]/80 font-handwriting text-2xl">"${starter}"</p>` : ''}
+                </div>
+            </div>
+        `);
+        }
+
+        const bClockMCQ = (id, title, prompt, options, correctIdx, followup, starter) => step(TYPES.DRILL, title, `
+            <div class="max-w-4xl mx-auto flex flex-col items-center justify-center min-h-[60vh] text-center space-y-10 animate-in fade-in">
+                <p class="text-[10px] font-bold text-[var(--accent-rose)] uppercase tracking-[0.4em] mb-2 font-ui bg-[var(--accent-rose)]/10 border border-[var(--accent-rose)]/30 px-4 py-1.5 rounded shadow-sm">Alarm Sync</p>
+                <h2 class="font-ui text-3xl md:text-4xl font-black text-white tracking-widest uppercase leading-tight">${prompt}</h2>
+                
+                <div class="w-full max-w-2xl grid grid-cols-1 md:grid-cols-3 gap-6 mt-12" id="clock-options-${id}">
+                    ${options.map((opt, i) => `
+                        <div class="mcq-row locked-check flex-col text-center justify-center py-8 bg-[var(--bg-panel)] border border-[var(--border-soft)] hover:border-[var(--accent-rose)]" onclick="handleQuizTrial('${id}', this, ${i === correctIdx}, '${esc(followup)}', '${esc(starter)}')">
+                            <span class="font-code text-3xl font-bold text-white tracking-wider">${opt}</span>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div id="followup-box-${id}" class="hidden w-full max-w-2xl mt-8">
+                    <div class="p-6 bg-[var(--accent-rose)]/10 border border-[var(--accent-rose)]/30 rounded-lg text-left shadow-sm">
+                        <p class="text-[10px] font-bold text-[var(--accent-rose)] uppercase tracking-widest font-ui mb-2">> ALARM SET. DISCUSSION:</p>
+                        <p class="text-xl font-bold text-white mb-2 font-ui">${followup}</p>
+                        ${starter ? `<p class="text-gray-400 font-handwriting text-2xl mt-2">"${starter}"</p>` : ''}
+                    </div>
+                </div>
+            </div>
+        `);
+
+        const bCupCoaster = (title, statement1, statement2, followup, starter) => step(TYPES.DRILL, title, `
+            <div class="max-w-5xl mx-auto w-full flex flex-col items-center py-10 animate-in fade-in">
+                <p class="text-[10px] font-bold text-[var(--accent-matcha)] uppercase tracking-[0.4em] mb-6 font-ui border border-[var(--accent-matcha)]/30 px-4 py-1.5 bg-[var(--accent-matcha)]/10 rounded-sm">Fact Check</p>
+                <h2 class="font-ui text-4xl font-black text-[var(--text-main)] tracking-widest uppercase mb-16 text-center">${title}</h2>
+                
+                <div id="coaster-q1" class="w-full max-w-4xl lofi-card text-center mb-8 flex flex-col items-center border-t-2 border-[var(--accent-matcha)]">
+                    <div class="coaster">
+                        <p class="text-xl font-bold leading-relaxed font-ui text-center">"${statement1.text}"</p>
+                    </div>
+                    <div class="flex gap-6 justify-center mt-10">
+                        <button class="btn-matcha px-10 py-3 text-sm" onclick="checkCoaster(1, ${statement1.isTrue})">TRUE</button>
+                        <button class="btn-outline px-10 py-3 text-sm" onclick="checkCoaster(1, ${!statement1.isTrue})">FALSE</button>
+                    </div>
+                </div>
+                
+                <div id="coaster-q2" class="hidden w-full max-w-4xl lofi-card text-center mb-8 flex flex-col items-center border-t-2 border-[var(--accent-amber)]">
+                    <div class="coaster">
+                        <p class="text-xl font-bold leading-relaxed font-ui text-center">"${statement2.text}"</p>
+                    </div>
+                    <div class="flex gap-6 justify-center mt-10">
+                        <button class="btn-amber px-10 py-3 text-sm" onclick="checkCoaster(2, ${statement2.isTrue})">TRUE</button>
+                        <button class="btn-outline px-10 py-3 text-sm" onclick="checkCoaster(2, ${!statement2.isTrue})">FALSE</button>
+                    </div>
+                </div>
+                
+                <div id="coaster-fb" class="hidden w-full max-w-4xl mt-8 p-6 text-[var(--bg-lofi)] bg-[var(--accent-matcha)] rounded shadow-md text-left">
+                    <p class="font-bold font-ui text-sm uppercase tracking-widest border-b border-[var(--bg-lofi)]/20 pb-2 mb-4">> FACT VERIFIED</p>
+                    <p class="text-xl font-bold font-ui mb-2">${followup}</p>
+                    ${starter ? `<p class="text-[var(--bg-lofi)]/80 font-handwriting text-2xl">"${starter}"</p>` : ''}
+                </div>
+            </div>
+        `);
+
+        const bLogicGate = (id, title, instruction, textStart, textEnd, opt1, opt2, correctOpt) => step(TYPES.TUNER, title, `
+            <div class="max-w-3xl mx-auto flex flex-col items-center justify-center min-h-[60vh] text-center space-y-10 animate-in fade-in">
+                <p class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-widest bg-[var(--bg-panel)] px-4 py-1.5 rounded-sm font-ui border border-[var(--border-soft)]">Logic Flow</p>
+                <h2 class="font-ui text-3xl font-bold text-[var(--text-main)] uppercase tracking-widest">${instruction}</h2>
+                
+                <div class="w-full lofi-card py-16 flex flex-col items-center">
+                    <div class="logic-sentence flex flex-wrap items-center justify-center gap-4 text-3xl font-handwriting">
+                        <span class="text-white">${textStart}</span>
+                        <div class="logic-toggle bg-[var(--bg-paper)] text-[var(--text-dark)] px-6 py-2 rounded shadow-md cursor-pointer font-bold font-ui text-xl transition-transform hover:scale-105" id="lg-toggle-${id}" data-state="A" data-opt1="${opt1}" data-opt2="${opt2}" onclick="toggleLogic('${id}')">${opt1}</div>
+                        <span class="text-white">${textEnd}</span>
+                    </div>
+                    <button onclick="verifyLogic('${id}', '${correctOpt}')" class="mt-16 btn-matcha px-10 py-3">Verify Flow</button>
+                </div>
+                <div id="lg-fb-${id}" class="hidden mt-4 font-bold text-[var(--accent-matcha)] text-sm tracking-widest font-ui uppercase"><i class="fas fa-check"></i> Logic Correct</div>
+            </div>
+        `);
+
+        function bTypewriter(id, title, instruction, expectedArr, followup, starter) {
+            const expectedStr = JSON.stringify(expectedArr).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+            let wordBtns = shuffleArray([...expectedArr]).map(w => `<span class="type-key" onclick="moveTypeWord(this, '${esc(w)}', '${id}')">${w}</span>`).join('');
+            return step(TYPES.BUILDER, title, `
+                <div class="max-w-4xl mx-auto w-full flex flex-col items-center py-10 animate-in fade-in" data-expected="${expectedStr}" id="tw-data-${id}">
+                    <p class="text-[10px] font-bold text-[var(--accent-amber)] uppercase tracking-[0.4em] mb-4 bg-[var(--accent-amber)]/10 border border-[var(--accent-amber)]/30 px-4 py-1.5 rounded-sm font-ui shadow-sm">Typewriter</p>
+                    <h2 class="font-ui text-4xl font-black text-white tracking-widest mb-8 text-center uppercase">${title}</h2>
+                    <p class="text-[var(--text-muted)] text-lg mb-12 text-center">${instruction}</p>
+                    
+                    <div class="w-full lofi-card text-center pb-12 border-t-2 border-[var(--accent-amber)] bg-[#211E2A]">
+                        <div class="type-paper text-3xl text-[var(--text-dark)]" id="tw-dropzone-${id}"></div>
+                        <div class="flex justify-center flex-wrap gap-4 mt-12" id="tw-bank-${id}">
+                            ${wordBtns}
+                        </div>
+                        <button onclick="resetTw('${id}')" class="mt-12 text-xs font-bold text-[var(--text-muted)] hover:text-white uppercase tracking-widest transition"><i class="fas fa-undo mr-2"></i>Reset</button>
+                    </div>
+                    
+                    <div id="tw-fb-${id}" class="hidden mt-8 w-full max-w-4xl p-6 text-[var(--bg-lofi)] bg-[var(--accent-amber)] rounded shadow-md text-left">
+                        <p class="font-bold font-ui text-sm uppercase tracking-widest border-b border-[var(--bg-lofi)]/20 pb-2 mb-4">> SENTENCE LOGGED</p>
+                        ${followup ? `<p class="text-xl font-bold font-ui mb-2">${followup}</p>` : ''}
+                        ${starter ? `<p class="text-[var(--bg-lofi)]/80 font-handwriting text-2xl">"${starter}"</p>` : ''}
+                    </div>
+                </div>
+            `);
+        }
+
+        const bJournalRead = (title, author, text) => step(TYPES.READER, title, `
+            <div class="max-w-4xl mx-auto flex flex-col items-center justify-center min-h-[60vh] py-10 animate-in fade-in">
+                <p class="text-[10px] font-bold text-[var(--bg-lofi)] uppercase tracking-[0.4em] mb-4 bg-[var(--accent-rose)] px-4 py-1.5 rounded-sm shadow-sm font-ui"><i class="fas fa-book-open mr-2"></i> Bullet Journal</p>
+                <h2 class="font-ui text-4xl md:text-5xl font-black text-white tracking-widest uppercase mb-8 text-center">${title}</h2>
+                
+                <div class="w-full bg-[var(--bg-paper)] p-12 text-left rounded shadow-xl relative">
+                    <div class="absolute top-0 left-8 w-1 h-full bg-[var(--accent-rose)] opacity-50"></div>
+                    <p class="font-bold text-[var(--accent-rose)] font-ui uppercase tracking-widest mb-6 border-b border-[var(--text-muted)]/20 pb-4 ml-8">Entry by ${author}</p>
+                    <p class="text-3xl leading-relaxed font-medium text-[var(--text-dark)] font-handwriting ml-8">${text}</p>
+                </div>
+                <p class="mt-8 text-slate-400 font-bold text-lg font-ui">Read the entry to prepare for the questions.</p>
+            </div>
+        `);
+
+        const bReaderConsultQuiz = (id, title, prompt, refText, options, correctIdx) => step(TYPES.DRILL, title, `
+            <div class="max-w-4xl mx-auto flex flex-col items-center justify-center min-h-[60vh] text-center space-y-8 animate-in fade-in">
+                <p class="text-[10px] font-bold text-[var(--accent-rose)] uppercase tracking-[0.4em] mb-2 border border-[var(--accent-rose)]/30 bg-[var(--accent-rose)]/10 px-4 py-1.5 rounded font-ui shadow-sm">Journal Analysis</p>
+                <h2 class="font-ui text-3xl font-bold text-white tracking-widest leading-tight uppercase">${prompt}</h2>
+                
+                <button onclick="toggleConsultText('${id}')" class="btn-outline px-6 py-2 text-xs tracking-widest mt-4"><i class="fas fa-eye mr-2 text-[var(--accent-rose)]"></i> View Journal Note</button>
+
+                <div id="consult-text-${id}" class="hidden w-full max-w-2xl bg-[var(--bg-paper)] border-l-4 border-[var(--accent-rose)] p-8 text-left shadow-lg rounded transition-all mb-4 mt-6">
+                    <p class="text-[10px] font-bold text-[var(--accent-rose)] uppercase tracking-[0.3em] mb-4 font-ui">Source Text</p>
+                    <p class="text-2xl text-[var(--text-dark)] leading-relaxed font-handwriting">${refText}</p>
+                </div>
+
+                <div class="w-full max-w-2xl space-y-4" id="quiz-options-${id}">
+                    ${options.map((opt, i) => `
+                        <div class="mcq-row locked-check group" onclick="handleQuizTrial('${id}', this, ${i === correctIdx}, '', '')">
+                            <div class="w-10 h-10 rounded border border-[var(--border-soft)] bg-[var(--bg-lofi)] flex items-center justify-center text-sm font-bold text-[var(--text-muted)] mr-6 font-code group-hover:text-[var(--accent-rose)] transition-colors">${String.fromCharCode(65 + i)}</div>
+                            <span class="text-xl font-medium text-white font-ui">${opt}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `);
+
+        const bRoleplay = (title, prompt, hint) => step(TYPES.SPEAKING, title, `
+            <div class="max-w-4xl mx-auto w-full flex flex-col items-center justify-center min-h-[60vh] text-center animate-in fade-in py-10 relative">
+                <div class="w-32 h-32 bg-[var(--bg-panel)] border border-[var(--border-soft)] rounded-full flex items-center justify-center mb-8 shadow-xl"><i class="fas fa-coffee text-6xl text-[var(--accent-amber)]"></i></div>
+                <p class="text-[10px] font-bold text-[var(--bg-lofi)] uppercase tracking-[0.4em] mb-4 bg-[var(--accent-amber)] px-5 py-2 rounded-sm font-ui">Coffee Chat</p>
+                <h2 class="font-ui text-4xl md:text-5xl font-black tracking-widest text-white leading-tight mb-12 uppercase">${prompt}</h2>
+                
+                <div class="w-full lofi-card text-left border-l-4 border-[var(--accent-matcha)]">
+                    <div class="flex justify-between items-center cursor-pointer" onclick="toggleStarter(this)">
+                        <div class="flex items-center gap-4">
+                            <i class="fas fa-lightbulb text-[var(--accent-matcha)] text-3xl"></i>
+                            <span class="font-bold text-white tracking-widest uppercase text-xl font-ui">Show Hint (Click)</span>
+                        </div>
+                        <i class="fas fa-chevron-down text-slate-500"></i>
+                    </div>
+                    <div class="starter-content text-left">
+                        <div class="bg-[var(--bg-paper)] p-8 rounded mt-6 border border-[var(--border-soft)]">
+                            <p class="text-2xl font-bold text-[var(--text-dark)] leading-relaxed font-handwriting">"${hint}"</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `);
+
+        const bWrap = () => step(TYPES.WRAP, "Journal Closed", `
+            <div class="text-center max-w-3xl mx-auto flex flex-col items-center justify-center min-h-[60vh] animate-in fade-in">
+                <div class="w-32 h-32 rounded-full bg-[var(--bg-panel)] mx-auto flex items-center justify-center text-5xl text-[var(--accent-amber)] mb-10 shadow-[0_0_40px_rgba(212,154,106,0.2)] border border-[var(--accent-amber)]">
+                    <i class="fas fa-moon"></i>
+                </div>
+                <h1 class="font-ui text-5xl md:text-7xl font-black text-white tracking-widest mb-6 uppercase">Study Complete</h1>
+                <p class="text-xl text-[var(--text-muted)] mb-12 font-inter leading-relaxed">You have successfully organized your daily routine and mastered time tracking.</p>
+                <button onclick="goHome()" class="btn-amber px-12 py-4 text-sm font-bold">Close Journal</button>
+            </div>
+        `);
+
+        // --- LESSON DATA (25 STEPS) ---
+        const lessonData = [
+            bGuide("The Lofi Journal", [
+                "Level: A1-A2.", 
+                "Topic: Daily Routines.",
+                "Time: O'clock, Half-past, Midnight.",
+                "Sequences: First, Then, After, Before."
+            ]),
+            
+            bSliderTime("Wake Up Call", "What time do you usually wake up?", "05:00 AM", "11:00 AM", "Are you a morning person or a night owl?", "I am a..."),
+
+            bVideo("Morning Block", "L31ExXwlsVc", "Watch the first part. Pay attention to the order of activities.", 0, 45),
+
+            bPolaroids("Morning Routine", [
+                {icon: "fas fa-sun", word: "Wake up", ex: "I wake up at eight o'clock."},
+                {icon: "fas fa-om", word: "Do yoga", ex: "I do yoga first."},
+                {icon: "fas fa-shower", word: "Take a shower", ex: "I take a quick shower."},
+                {icon: "fas fa-bread-slice", word: "Make breakfast", ex: "I make breakfast."}
+            ]),
+
+            bGrammar("Sequence Words", "To organize your day, use sequence words to connect actions.", [
+                {context: "Start", text: "[First], I do yoga."},
+                {context: "Next Steps", text: "[Then], I take a shower. [After], I make breakfast."}
+            ], "var(--accent-amber)"),
+
+            bStickyNotes("sn1", "Sequence Assembly", "Build the first part of the morning.", ["First", ",", "I", "do", "yoga", "."], "Do you exercise in the morning?", "Yes, I do... / No, I prefer..."),
+            
+            bStickyNotes("sn2", "Sequence Assembly II", "Build the next part of the morning.", ["Then", ",", "I", "take", "a", "shower", "."], "Do you take a shower in the morning or at night?", "I take a shower in the..."),
+
+            bClockMCQ("clk1", "Morning Alarm", "I wake up at eight o'clock.", ["08:00 AM", "09:00 AM", "08:30 AM"], 0, "What time do you usually wake up on Sundays?", "On Sundays, I wake up at..."),
+
+            bVideo("Work Block", "L31ExXwlsVc", "Watch the second part. Note the times and the food.", 46, 76),
+
+            bPolaroids("Work Routine", [
+                {icon: "fas fa-bus", word: "Take a bus", ex: "I take a bus to go to the center."},
+                {icon: "fas fa-laptop-code", word: "Start working", ex: "I start working at half-past nine."},
+                {icon: "fas fa-door-open", word: "Finish working", ex: "I finish working at 2:00 PM."},
+                {icon: "fas fa-pizza-slice", word: "Order food", ex: "I order an omelette or pizza."}
+            ]),
+
+            bGrammar("Time Expressions", "Use [AT] before specific times.", [
+                {context: "Exact Hour", text: "I take a bus [at nine o'clock]."},
+                {context: "Half Hour (30 mins)", text: "I start working [at half-past nine]."}
+            ], "var(--accent-matcha)"),
+
+            bClockMCQ("clk2", "Work Alarm", "Set the alarm for start working (Half-past nine).", ["09:00 AM", "09:30 AM", "10:30 AM"], 1, "Do you work or study in the morning?", "I usually..."),
+
+            bClockMCQ("clk3", "Lunch Alarm", "Set the alarm to finish working (Two o'clock PM).", ["02:00 PM", "02:30 PM", "12:00 PM"], 0, "What time do you have lunch?", "I have lunch at..."),
+
+            bCupCoaster("Fact Check", 
+                {text: "She usually has pizza for breakfast.", isTrue: false}, 
+                {text: "She takes a bus at 9:00 AM.", isTrue: true},
+                "What is your favorite breakfast?", "My favorite breakfast is..."
+            ),
+
+            bVideo("Evening Block", "L31ExXwlsVc", "Watch the last part. Pay attention to the end of her day.", 77, 115),
+
+            bPolaroids("Evening Routine", [
+                {icon: "fas fa-bicycle", word: "Take a bicycle", ex: "I take a bicycle to the university."},
+                {icon: "fas fa-graduation-cap", word: "Have classes", ex: "I have classes from 4 to 8."},
+                {icon: "fas fa-dumbbell", word: "Go to the gym", ex: "I go to the gym after classes."},
+                {icon: "fas fa-bed", word: "Fall asleep", ex: "I fall asleep at midnight."}
+            ]),
+
+            bGrammar("Before vs After", "Use [Before] for previous actions and [After] for following actions.", [
+                {context: "Previous", text: "[Before] going to bed, I read a book."},
+                {context: "Following", text: "[After] classes, I go to the gym."}
+            ], "var(--accent-rose)"),
+
+            bLogicGate("lg1", "Logical Sequence", "Select the correct sequence word.", "I read a book", "going to bed.", "BEFORE", "AFTER", "BEFORE"),
+            
+            bLogicGate("lg2", "Logical Sequence II", "Select the correct sequence word.", "I go to the gym", "classes.", "BEFORE", "AFTER", "AFTER"),
+
+            bClockMCQ("clk4", "Sleep Alarm", "Set the sleep alarm (Midnight).", ["12:00 PM", "12:00 AM", "06:00 AM"], 1, "Is midnight too late for you?", "Yes, I usually sleep at... / No, I..."),
+
+            bTypewriter("tw1", "Journal Entry", "Type the final action of the day.", ["I", "fall", "asleep", "at", "midnight", "."], "Do you sleep well?", "Yes, I sleep... / No, I..."),
+
+            bJournalRead("Wednesday Schedule", "Lily", "I wake up at 7:00 AM. First, I do yoga. Then, I take a bus to work at 8:30 AM. After work, I have classes. Before going to bed, I watch a series."),
+
+            bReaderConsultQuiz("rq1", "Schedule Check", "What does she do first?", "I wake up at 7:00 AM. First, I do yoga. Then, I take a bus to work at 8:30 AM. After work, I have classes. Before going to bed, I watch a series.", [
+                "Take a bus", "Watch a series", "Do yoga"
+            ], 2),
+
+            bReaderConsultQuiz("rq2", "Schedule Check II", "What does she do before going to bed?", "I wake up at 7:00 AM. First, I do yoga. Then, I take a bus to work at 8:30 AM. After work, I have classes. Before going to bed, I watch a series.", [
+                "Watch a series", "Have classes", "Do yoga"
+            ], 0),
+
+            bRoleplay("Morning Routine", "Describe your morning routine.", "> First, I wake up at... Then, I... After, I..."),
+            
+            bRoleplay("Evening Routine", "What do you do before going to bed?", "> Before going to bed, I usually... and then I fall asleep at..."),
+
+            bWrap()
+        ];
+
+        // --- RUNTIME LOGIC ---
+        function toggleElementClass(id, action, className) {
+            const el = document.getElementById(id);
+            if (el) {
+                if (action === 'add') el.classList.add(className);
+                else if (action === 'remove') el.classList.remove(className);
+            }
+        }
+
+        function startMission() {
+            toggleElementClass('dashboard', 'add', 'hidden'); toggleElementClass('dashboard', 'remove', 'flex');
+            toggleElementClass('hud-top', 'remove', 'hidden'); toggleElementClass('hud-top', 'add', 'flex');
+            toggleElementClass('mission-arena', 'remove', 'hidden'); toggleElementClass('mission-arena', 'add', 'flex');
+            toggleElementClass('nav-console', 'remove', 'hidden'); toggleElementClass('nav-console', 'add', 'flex');
+            buildLessonNavigator(); renderStep();
+        }
+
+        function goHome() {
+            toggleElementClass('dashboard', 'remove', 'hidden'); toggleElementClass('dashboard', 'add', 'flex');
+            toggleElementClass('hud-top', 'add', 'hidden'); toggleElementClass('hud-top', 'remove', 'flex');
+            toggleElementClass('mission-arena', 'add', 'hidden'); toggleElementClass('mission-arena', 'remove', 'flex');
+            toggleElementClass('nav-console', 'add', 'hidden'); toggleElementClass('nav-console', 'remove', 'flex');
+            state.current = 0; updateHUD();
+            document.getElementById('lesson-navigator')?.classList.remove('active');
+            document.getElementById('teacher-hud')?.classList.remove('active');
+            document.getElementById('whiteboard')?.classList.remove('active');
+        }
+
+        function renderStep() {
+            if (!lessonData || !lessonData[state.current]) return;
+            const step = lessonData[state.current];
+            const sCount = document.getElementById('console-counter'); if(sCount) sCount.innerText = `PAGE ${String(state.current + 1).padStart(2, '0')}/${lessonData.length}`;
+            const content = document.getElementById('mission-content'); if(content) content.innerHTML = `<div class="w-full max-w-7xl mx-auto">${step.html}</div>`;
+            updateHUD();
+            
+            const navList = document.getElementById('nav-steps-list');
+            if (navList) {
+                Array.from(navList.children).forEach((btn, i) => {
+                    if(i === state.current) { btn.classList.add('bg-white/10', 'text-[var(--accent-amber)]', 'border-l-2', 'border-[var(--accent-amber)]'); btn.classList.remove('text-[var(--text-muted)]'); } 
+                    else { btn.classList.remove('bg-white/10', 'text-[var(--accent-amber)]', 'border-l-2', 'border-[var(--accent-amber)]'); btn.classList.add('text-[var(--text-muted)]'); }
+                });
+            }
+
+            if(step.type === TYPES.BUILDER) {
+                setTimeout(setupWb, 50);
+                setTimeout(setupTw, 50);
+            }
+        }
+
+        function nextStep() { if (state.current < lessonData.length - 1) { state.current++; renderStep(); } else { goHome(); } }
+        function prevStep() { if (state.current > 0) { state.current--; renderStep(); } }
+        
+        // DRAWERS
+        function toggleLessonNavigator() { document.getElementById('lesson-navigator').classList.toggle('active'); document.getElementById('teacher-hud')?.classList.remove('active'); document.getElementById('whiteboard')?.classList.remove('active');}
+        function toggleTeacherHUD() { document.getElementById('teacher-hud').classList.toggle('active'); document.getElementById('lesson-navigator')?.classList.remove('active'); document.getElementById('whiteboard')?.classList.remove('active');}
+        function toggleWhiteboard() { document.getElementById('whiteboard').classList.toggle('active'); document.getElementById('lesson-navigator')?.classList.remove('active'); document.getElementById('teacher-hud')?.classList.remove('active');}
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(err => console.log(err)); } 
+            else { if (document.exitFullscreen) document.exitFullscreen(); }
+        }
+
+        function toggleStarter(btn) {
+            const content = btn.nextElementSibling;
+            if (content.classList.contains('open')) { content.classList.remove('open'); } else { content.classList.add('open'); }
+        }
+
+        // --- MINIGAMES LOGIC ---
+
+        // Slider Time
+        function updateTimeSlider(val) {
+            const h = Math.floor(val);
+            const m = (val % 1 !== 0) ? "30" : "00";
+            const ampm = (h >= 12) ? "PM" : "AM";
+            const hStr = (h > 12) ? String(h-12).padStart(2,'0') : String(h).padStart(2,'0');
+            document.getElementById('display-time').innerText = `${hStr}:${m}`;
+        }
+
+        // Sticky Notes
+        let stState = {};
+        function setupWb() {
+            document.querySelectorAll('[id^="st-data-"]').forEach(el => {
+                const id = el.id.replace('st-data-', '');
+                const expectedData = el.getAttribute('data-expected');
+                if(expectedData) { stState[id] = { current: [], expected: JSON.parse(expectedData) }; }
+            });
+        }
+        function moveSticky(pill, word, id) {
+            if(pill.classList.contains('used')) return;
+            if(!stState[id]) return;
+            stState[id].current.push(word); pill.classList.add('used');
+            const dz = document.getElementById(`st-dropzone-${id}`);
+            const newPill = document.createElement('span'); newPill.className = 'pill-in-zone'; newPill.innerText = word; dz.appendChild(newPill);
+            if(stState[id].current.length === stState[id].expected.length) {
+                let win = stState[id].current.every((val, index) => val === stState[id].expected[index]);
+                if(win) { document.getElementById(`st-fb-${id}`).classList.remove('hidden'); state.xp += 3; updateHUD(); shootConfetti(); }
+                else { dz.parentElement.classList.add('shake'); state.hp -= 10; updateHUD(); setTimeout(() => dz.parentElement.classList.remove('shake'), 400); }
+            }
+        }
+        function resetSticky(id) {
+            if(!stState[id]) return;
+            stState[id].current = []; document.getElementById(`st-dropzone-${id}`).innerHTML = ''; document.getElementById(`st-fb-${id}`).classList.add('hidden');
+            document.getElementById(`st-bank-${id}`).querySelectorAll('.sticky-note').forEach(p => p.classList.remove('used'));
+        }
+
+        // Typewriter
+        let twState = {};
+        function setupTw() {
+            document.querySelectorAll('[id^="tw-data-"]').forEach(el => {
+                const id = el.id.replace('tw-data-', '');
+                const expectedData = el.getAttribute('data-expected');
+                if(expectedData) { twState[id] = { current: [], expected: JSON.parse(expectedData) }; }
+            });
+        }
+        function moveTypeWord(pill, word, id) {
+            if(pill.classList.contains('used')) return;
+            if(!twState[id]) return;
+            twState[id].current.push(word); pill.classList.add('used');
+            const dz = document.getElementById(`tw-dropzone-${id}`);
+            const newPill = document.createElement('span'); newPill.className = 'pill-in-zone'; newPill.innerText = word; dz.appendChild(newPill);
+            if(twState[id].current.length === twState[id].expected.length) {
+                let win = twState[id].current.every((val, index) => val === twState[id].expected[index]);
+                if(win) { document.getElementById(`tw-fb-${id}`).classList.remove('hidden'); state.xp += 3; updateHUD(); shootConfetti(); }
+                else { dz.parentElement.classList.add('shake'); state.hp -= 10; updateHUD(); setTimeout(() => dz.parentElement.classList.remove('shake'), 400); }
+            }
+        }
+        function resetTw(id) {
+            if(!twState[id]) return;
+            twState[id].current = []; document.getElementById(`tw-dropzone-${id}`).innerHTML = ''; document.getElementById(`tw-fb-${id}`).classList.add('hidden');
+            document.getElementById(`tw-bank-${id}`).querySelectorAll('.type-key').forEach(p => p.classList.remove('used'));
+        }
+
+        // Cup Coaster
+        function checkCoaster(q, isCorrect) {
+            const container = document.getElementById(`coaster-q${q}`);
+            if(isCorrect) {
+                container.classList.add('hidden');
+                if(q === 1) document.getElementById('coaster-q2').classList.remove('hidden');
+                else { document.getElementById('coaster-fb').classList.remove('hidden'); shootConfetti(); state.xp += 5; updateHUD(); }
+            } else {
+                container.classList.add('shake', 'border', 'border-[var(--accent-rose)]');
+                state.hp -= 10; updateHUD();
+                setTimeout(() => container.classList.remove('shake', 'border', 'border-[var(--accent-rose)]'), 400);
+            }
+        }
+
+        // Logic Gate Toggle
+        function toggleLogic(id) {
+            const btn = document.getElementById(`lg-toggle-${id}`);
+            const state = btn.getAttribute('data-state');
+            if(state === 'A') {
+                btn.innerText = btn.getAttribute('data-opt2');
+                btn.setAttribute('data-state', 'B');
+            } else {
+                btn.innerText = btn.getAttribute('data-opt1');
+                btn.setAttribute('data-state', 'A');
+            }
+        }
+        function verifyLogic(id, correctOpt) {
+            const btn = document.getElementById(`lg-toggle-${id}`);
+            if(btn.innerText === correctOpt) {
+                btn.style.pointerEvents = 'none';
+                btn.style.background = 'var(--accent-matcha)';
+                btn.style.color = 'var(--bg-lofi)';
+                document.getElementById(`lg-fb-${id}`).classList.remove('hidden');
+                state.xp += 3; updateHUD(); shootConfetti();
+            } else {
+                btn.parentElement.classList.add('shake');
+                state.hp -= 5; updateHUD();
+                setTimeout(() => btn.parentElement.classList.remove('shake'), 400);
+            }
+        }
+
+        // Reader Consult Quiz
+        function toggleConsultText(id) {
+            const el = document.getElementById(`consult-text-${id}`);
+            if (el.classList.contains('hidden')) { el.classList.remove('hidden'); el.classList.add('animate-in', 'fade-in'); } 
+            else { el.classList.add('hidden'); }
+        }
+
+        function handleQuizTrial(id, row, isCorrect, followup, starter) {
+            if(row.classList.contains('locked-check')) {
+                const parent = row.parentElement; 
+                Array.from(parent.children).forEach(child => { child.onclick = null; child.classList.add('opacity-40', 'cursor-default'); child.classList.remove('locked-check');});
+                row.classList.remove('opacity-40'); 
+                
+                if(isCorrect) {
+                    row.classList.add('correct'); state.xp += 3; updateHUD(); shootConfetti();
+                } else { row.classList.add('wrong'); state.hp -= 10; updateHUD(); }
+            }
+        }
+
+        // Utils
+        function shuffleArray(array) {
+            let curId = array.length;
+            while (0 !== curId) {
+                let randId = Math.floor(Math.random() * curId); curId -= 1;
+                let tmp = array[curId]; array[curId] = array[randId]; array[randId] = tmp;
+            }
+            return array;
+        }
+
+        function buildLessonNavigator() {
+            const list = document.getElementById('nav-steps-list'); if (!list) return;
+            list.innerHTML = '';
+            lessonData.forEach((step, i) => {
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left p-3 rounded flex items-center gap-3 transition-all font-ui text-sm ${i === state.current ? 'bg-white/10 text-[var(--accent-amber)] font-bold border-l-2 border-[var(--accent-amber)]' : 'text-[var(--text-muted)] hover:bg-white/5'}`;
+                btn.innerHTML = `<span class="w-6 opacity-50 font-code text-xs">${i+1}.</span><div class="flex flex-col truncate"><span class="truncate">${step.title}</span></div>`;
+                btn.onclick = () => { state.current = i; renderStep(); toggleLessonNavigator(); };
+                list.appendChild(btn);
+            });
+        }
+
+        function triggerPraise(main, sub) {
+            document.getElementById('teacher-hud')?.classList.remove('active'); 
+            const overlay = document.getElementById('praise-overlay'); const card = document.getElementById('praise-card');
+            
+            if(main === 'VERIFIED!') {
+                card.className = "lofi-card p-16 text-center transform scale-50 transition-transform duration-500 border-2 shadow-[0_0_50px_rgba(212,154,106,0.2)]";
+                document.getElementById('praise-main').className = "font-ui text-5xl md:text-7xl font-black tracking-widest uppercase mb-4 text-[var(--accent-amber)]";
+            } else {
+                card.className = "lofi-card p-16 text-center transform scale-50 transition-transform duration-500 border-2 shadow-[0_0_50px_rgba(124,144,130,0.2)]";
+                document.getElementById('praise-main').className = "font-ui text-5xl md:text-7xl font-black tracking-widest uppercase mb-4 text-[var(--accent-matcha)]";
+            }
+            
+            document.getElementById('praise-main').innerText = main; document.getElementById('praise-sub').innerText = sub;
+            overlay.classList.remove('opacity-0', 'pointer-events-none');
+            setTimeout(() => card.classList.replace('scale-50', 'scale-100'), 50); shootConfetti();
+            setTimeout(() => { card.classList.replace('scale-100', 'scale-50'); overlay.classList.add('opacity-0', 'pointer-events-none'); }, 2000);
+        }
+
+        function shootConfetti() {
+            const cCanvas = document.getElementById('confetti-canvas'); const cCtx = cCanvas.getContext('2d');
+            cCanvas.width = window.innerWidth; cCanvas.height = window.innerHeight;
+            const pieces = []; const colors = ['#D49A6A', '#7C9082', '#C77B84', '#EAE0C8'];
+            for(let i=0; i<50; i++) pieces.push({ x: cCanvas.width/2, y: cCanvas.height/2+100, vx: (Math.random()-0.5)*20, vy: (Math.random()-1)*20-5, size: Math.random()*6+4, color: colors[Math.floor(Math.random()*colors.length)], rot: Math.random()*360, rotSpeed: (Math.random()-0.5)*10 });
+            let animationId;
+            function animateC() {
+                cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height); let active = false;
+                pieces.forEach(p => {
+                    p.x += p.vx; p.y += p.vy; p.vy += 0.5; p.rot += p.rotSpeed; if(p.y < cCanvas.height) active = true;
+                    cCtx.save(); cCtx.translate(p.x, p.y); cCtx.rotate(p.rot*Math.PI/180); cCtx.fillStyle = p.color; 
+                    cCtx.beginPath(); cCtx.arc(0, 0, p.size/2, 0, Math.PI*2); cCtx.fill(); cCtx.restore(); 
+                });
+                if(active) animationId = requestAnimationFrame(animateC); else cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+            }
+            animateC();
+        }
+        
+        window.onload = () => { updateHUD(); buildLessonNavigator(); goHome(); };
+    </script>
+</body>
+</html>
